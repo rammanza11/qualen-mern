@@ -1,4 +1,4 @@
-# Qualen · MERN edition
+# Quale
 
 Qualen helps a shopper inspect a packaged food label by barcode. This rebuild of the Qualen concept pairs React, Vite and Tailwind with Express and Mongoose. It retrieves Open Food Facts records, explains which English label entries matched a small rule set and stores each result as a snapshot.
 
