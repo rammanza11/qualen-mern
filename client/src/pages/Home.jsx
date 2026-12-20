@@ -60,7 +60,11 @@ export default function Home() {
               pattern="[0-9]{8}|[0-9]{12,14}"
               title="Enter 8, 12, 13 or 14 digits"
               value={code}
-              onChange={(e) => set(e.target.value)}
+              disabled={busy}
+              onChange={(e) => {
+                set(e.target.value.replace(/[\s-]/g, ""));
+                warn("");
+              }}
             />
             <button disabled={busy} className="primary">
               {busy ? "Analysing…" : "Analyse"}

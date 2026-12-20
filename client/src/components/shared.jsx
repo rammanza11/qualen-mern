@@ -42,9 +42,19 @@ export function State({ request, children }) {
     );
   return children(request.data);
 }
-export function Rows({ items, remove }) {
+export function Rows({ items, remove, selected, toggle }) {
   return items.map((x) => (
     <div key={x._id} className="row">
+      {toggle && (
+        <input
+          className="pick"
+          type="checkbox"
+          aria-label={"Compare " + x.name}
+          checked={selected.includes(x._id)}
+          disabled={selected.length === 2 && !selected.includes(x._id)}
+          onChange={() => toggle(x)}
+        />
+      )}
       <Link to={"/analysis/" + x._id}>
         <Photo item={x} />
         <div>

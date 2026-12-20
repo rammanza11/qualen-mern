@@ -9,6 +9,7 @@ Qualen helps a shopper inspect a packaged food label by barcode. This rebuild of
 1. Enter a barcode and select **Analyse**. Express checks the GTIN checksum before requesting the product.
 2. Review the matched ingredient groups and unmatched entries. A missing label can produce an **Insufficient Data** result.
 3. Use **History** to search by name or barcode, filter by verdict, reopen a saved result or delete it.
+4. Select two entries in **History** and choose **Compare** to review matched groups, reported allergens and nutrition side by side. Selections persist across searches and pages while History is open. A dash represents missing data.
 
 React Router handles navigation. Axios calls the Express API running on Node.js. The API retrieves product data, applies the classification rules and saves the result in MongoDB through Mongoose. Vite builds the React and Tailwind frontend, which Express serves on the same port.
 
