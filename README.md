@@ -126,16 +126,15 @@ Use a string with 8, 12, 13 or 14 digits and a valid GTIN checksum. Errors conta
 
 ## AI development experience
 
-Codex assisted with implementation and used the Code0 VS Code extension for one review covering three API testing tasks. Code0 suggested checking side effects alongside HTTP status codes. All three checks passed in [tests/api.test.js](tests/api.test.js).
+During development, Codex used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) for a focused review of API testing ideas. Code0 received an endpoint contract and asked for concrete Supertest cases; it did not inspect the repository or edit files. Codex implemented the suggestions and independently ran the API test suite. The review helped turn expected HTTP responses into checks for whether failed requests also avoided lookup and database side effects.
 
-| Task | Independent check |
-| --- | --- |
-| Block demo samples in MongoDB mode | A rejected sample triggered neither lookup nor insertion. |
-| Handle upstream rate limits | A simulated 429 returned a safe retry message and created no record. |
-| Validate history pagination | Duplicate page values returned 400 before any database query. |
+| Development activity | How Code0 helped | Independent verification and outcome |
+| --- | --- | --- |
+| Block demo samples in MongoDB mode | Suggested checking that a rejected sample is stopped before product lookup and persistence. | The Supertest case posted `{ sample: "orange" }` in MongoDB mode and checked the 400 response. Lookup and insertion spies both recorded zero calls. |
+| Handle upstream rate limits | Suggested simulating an upstream 429 and checking that internal response details are not exposed. | A mocked upstream 429 returned the public retry message with status 429 after one request; no analysis was inserted. |
+| Validate history pagination | Suggested testing repeated `page` query parameters and ensuring invalid input never reaches storage. | The actual Express query parser returned 400 for duplicate page values, and the history list spy recorded zero calls. |
 
-The [Code0 activity log](docs/code0-experience.md) records the prompt, suggestions, verification and outcomes.
-
+All three checks passed in [tests/api.test.js](tests/api.test.js). The [Code0 activity log](docs/code0-experience.md) records the prompt, suggestions, verification steps and outcomes. The scope of Code0 use is stated explicitly here; other application features were developed and verified separately.
 Product data © [Open Food Facts contributors](https://world.openfoodfacts.org/data) under ODbL. Product images are served by Open Food Facts. Check its terms before redistributing data or images. Nutri-Score and NOVA are supplied by Open Food Facts. Product information cannot establish individual dietary suitability or food safety.
 
 ## Future improvements
