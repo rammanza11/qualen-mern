@@ -14,7 +14,7 @@ The screenshots below show the implemented account, product analysis and history
 
 | Home and barcode lookup | Product analysis |
 | --- | --- |
-| ![Qualen home screen with barcode lookup and recent analyses](docs/screenshots/home.png) | ![Product result with Nutri-Score, label precautions, ingredients and nutrition](docs/screenshots/product-analysis.png) |
+ | ![Product result with Nutri-Score, label precautions, ingredients and nutrition](docs/screenshots/product-analysis.png) | ![Qualen home screen with barcode lookup and recent analyses](docs/screenshots/home.png) |
 
 | Account sign-in | Searchable analysis history with Nutri-Score filters and comparison selection |
 | --- | --- |
