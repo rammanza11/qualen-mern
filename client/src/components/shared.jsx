@@ -14,9 +14,27 @@ export const date = (x) =>
     timeStyle: "short",
   });
 export function Badge({ item }) {
+  const grade = /^[a-e]$/i.test(item.grade || "")
+    ? item.grade.toUpperCase()
+    : null;
   return (
-    <span className={"badge b" + labels.indexOf(item.verdict)}>
-      {item.verdict}
+    <span
+      className={
+        "badge nutri-score " +
+        (grade ? "grade-" + grade.toLowerCase() : "grade-na")
+      }
+      aria-label={grade ? `Nutri-Score ${grade}` : "Nutri-Score not available"}
+    >
+      {grade ? (
+        <>
+          {grade}
+          {Number.isFinite(item.nutrition_score) && (
+            <small>{item.nutrition_score} pts</small>
+          )}
+        </>
+      ) : (
+        "Not available"
+      )}
     </span>
   );
 }

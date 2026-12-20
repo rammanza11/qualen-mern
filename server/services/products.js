@@ -17,7 +17,7 @@ export async function lookup(code, request = fetch) {
     response = await request(
       "https://world.openfoodfacts.org/api/v2/product/" +
         code +
-        ".json?fields=code,product_name,ingredients_text_en,ingredients_text,lang,brands,image_front_small_url,allergens_tags,additives_tags,categories_tags,nutriments,nutriscore_grade",
+        ".json?fields=code,product_name,ingredients_text_en,ingredients_text,lang,brands,image_front_small_url,allergens_tags,allergens_from_ingredients,traces,additives_tags,categories_tags,nutriments,nutriscore_grade,nutrition_grades,nutriscore_data,nova_group",
       {
         headers: {
           "User-Agent":
@@ -77,9 +77,21 @@ export async function lookup(code, request = fetch) {
       (p.lang === "en" ? clean(p.ingredients_text) : ""),
     nutrition,
     allergens: tags("allergens_tags"),
+    allergen_advisory: clean(p.allergens_from_ingredients) || clean(p.traces),
     additives: tags("additives_tags"),
     categories: tags("categories_tags"),
-    grade: clean(p.nutriscore_grade),
+    grade: /^[a-e]$/i.test(clean(p.nutriscore_grade || p.nutrition_grades))
+      ? clean(p.nutriscore_grade || p.nutrition_grades).toLowerCase()
+      : "",
+    nutrition_score: Number.isFinite(p.nutriscore_data?.score)
+      ? p.nutriscore_data.score
+      : undefined,
+    nova_group:
+      Number.isInteger(Number(p.nova_group)) &&
+      Number(p.nova_group) >= 1 &&
+      Number(p.nova_group) <= 4
+        ? Number(p.nova_group)
+        : undefined,
     source: "Open Food Facts",
   };
 }

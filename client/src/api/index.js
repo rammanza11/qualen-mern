@@ -4,6 +4,7 @@ export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
   timeout: 15000,
 });
+api.defaults.withCredentials = true;
 export const message = (e) =>
   e.response?.data?.error || "Connection failed. Please try again.";
 export function useData(url) {

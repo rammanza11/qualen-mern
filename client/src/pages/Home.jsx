@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -43,7 +43,7 @@ export default function Home() {
           </h1>
           <p>
             Enter a product barcode to explore its ingredients and see how they
-            match Qualen’s rules.
+            match Qualenâ€™s rules.
           </p>
           <form
             onSubmit={(e) => {
@@ -67,39 +67,17 @@ export default function Home() {
               }}
             />
             <button disabled={busy} className="primary">
-              {busy ? "Analysing…" : "Analyse"}
+              {busy ? "Analysingâ€¦" : "Analyse"}
               <ArrowRight size={18} />
             </button>
           </form>
           {error && <p role="alert">{error}</p>}
-          {recent.data?.mode === "Demo" ? (
-            <div className="samples">
-              Try a sample{" "}
-              {Object.entries({
-                oats: "Rolled Oats",
-                cocoa: "Cocoa Crunch",
-                orange: "Orange Fizz",
-              }).map(([sample, name]) => (
-                <button
-                  disabled={busy}
-                  key={sample}
-                  onClick={() => analyze({ sample })}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <small>Find the 8, 12, 13 or 14 digits below the barcode.</small>
-          )}
+          <small>Find the 8, 12, 13 or 14 digits below the barcode.</small>
         </div>
         <Artwork />
       </section>
       <div className="heading">
         <h2>How it works</h2>
-        <Link to="/method">
-          View methodology <ArrowRight size={16} />
-        </Link>
       </div>
       <div className="cards">
         {[
@@ -111,12 +89,12 @@ export default function Home() {
           [
             ListChecks,
             "Explore ingredients",
-            "We match English label entries against four tracked groups.",
+            "We show the product's ingredients, additives and allergen data when available.",
           ],
           [
             ChartNoAxesColumn,
-            "Read your verdict",
-            "See the group count, unmatched entries and how the verdict was reached.",
+            "Read Nutri-Score",
+            "See the available A to E nutrition grade, or a clear unavailable state.",
           ],
         ].map(([Icon, title, body], i) => (
           <article key={title}>

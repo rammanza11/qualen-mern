@@ -32,12 +32,18 @@ function mount() {
     </MemoryRouter>,
   );
 }
-it("opens a result from a sample", async () => {
+it("opens a result from a barcode lookup", async () => {
   vi.spyOn(api, "post").mockResolvedValue({ data: { _id: "one" } });
   mount();
-  fireEvent.click(await screen.findByText("Rolled Oats"));
-  expect(await screen.findByText("Eat It")).toBeTruthy();
-  expect(api.post).toHaveBeenCalledWith("/analyses", { sample: "oats" });
+  const field = await screen.findByLabelText("Product barcode");
+  fireEvent.change(field, { target: { value: "3017620422003" } });
+  fireEvent.submit(field.form);
+  expect((await screen.findAllByText("Not available")).length).toBeGreaterThan(
+    0,
+  );
+  expect(api.post).toHaveBeenCalledWith("/analyses", {
+    barcode: "3017620422003",
+  });
 });
 it("keeps leading zeros and displays a lookup error", async () => {
   vi.spyOn(api, "post").mockRejectedValue({

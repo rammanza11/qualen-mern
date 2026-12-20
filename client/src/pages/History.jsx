@@ -1,11 +1,11 @@
 import React, { useState, useRef } from "react";
-import { Rows, State, labels } from "../components/shared";
+import { Rows, State } from "../components/shared";
 import { api, message, useData } from "../api";
 import Comparison from "../components/Comparison";
 import { Link } from "react-router-dom";
 export default function History() {
   const [q, search] = useState(""),
-    [v, filter] = useState(""),
+    [grade, filter] = useState(""),
     [page, set] = useState(1),
     [item, choose] = useState(),
     [selection, setSelection] = useState([]),
@@ -20,7 +20,7 @@ export default function History() {
     else if (selection.length < 2) setSelection([...selection, product]);
   }
   const result = useData(
-    "/analyses?" + new URLSearchParams({ q, verdict: v, page, limit: 8 }),
+    "/analyses?" + new URLSearchParams({ q, grade, page, limit: 8 }),
   );
   async function remove() {
     start(true);
@@ -39,7 +39,7 @@ export default function History() {
   return (
     <>
       <h1>Analysis history</h1>
-      <p>History is shared by everyone using this server.</p>
+      <p>Your saved product checks, ready to search and compare.</p>
       <div className="filters">
         <input
           aria-label="Search history"
@@ -53,18 +53,20 @@ export default function History() {
         />
         <select
           aria-label="Filter by verdict"
-          value={v}
+          value={grade}
           onChange={(e) => {
             filter(e.target.value);
             set(1);
           }}
         >
-          <option value="">All verdicts</option>
-          {labels.map((x) => (
-            <option key={x}>{x}</option>
+          <option value="">All Nutri-Scores</option>
+          {["a", "b", "c", "d", "e", "na"].map((x) => (
+            <option key={x} value={x}>
+              {x === "na" ? "Not available" : `Grade ${x.toUpperCase()}`}
+            </option>
           ))}
         </select>
-        {(q || v) && (
+        {(q || grade) && (
           <button
             onClick={() => {
               search("");
@@ -93,7 +95,7 @@ export default function History() {
               />
             ) : (
               <div className="empty">
-                {q || v || page > 1 ? (
+                {q || grade || page > 1 ? (
                   "No analyses found."
                 ) : (
                   <Link to="/">Analyse your first product →</Link>

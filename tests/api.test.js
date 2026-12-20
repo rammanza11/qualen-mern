@@ -44,6 +44,19 @@ const api = (
 it("checks health", async () => {
   await api().get("/api/health").expect(200);
 });
+it("registers, isolates analysis history and revokes sessions on logout", async () => {
+  const store = demoStore();
+  const app = createApp(store, "Demo", async (code) => ({ name: "Oats", code, ingredients: "oats" }));
+  const alice = request.agent(app), bob = request.agent(app);
+  await alice.post("/api/auth/register").send({ email: "alice@example.com", password: "correct horse battery" }).expect(201);
+  await bob.post("/api/auth/register").send({ email: "bob@example.com", password: "another secure password" }).expect(201);
+  const { body } = await alice.post("/api/analyses").send({ barcode }).expect(201);
+  expect((await bob.get("/api/history").expect(200)).body.total).toBe(0);
+  await bob.get(`/api/analyses/${body._id}`).expect(404);
+  await bob.delete(`/api/analyses/${body._id}`).expect(404);
+  await alice.post("/api/auth/logout").expect(204);
+  await alice.get("/api/history").set("x-test-no-auth", "1").expect(401);
+});
 it.each([null, 123, "1234", "3017620422004"])(
   "rejects invalid %s",
   async (barcode) => {

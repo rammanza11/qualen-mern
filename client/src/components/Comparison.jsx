@@ -13,14 +13,17 @@ const nutrients = [
 
 function rows(items) {
   const fields = [
-    ["Rule verdict", (x) => <Badge item={x} />],
+    ["Nutri-Score", (x) => <Badge item={x} />],
+    [
+      "Processing level",
+      (x) => (x.nova_group ? `NOVA ${x.nova_group}` : "Not available"),
+    ],
     ["Recognised entries", (x) => Math.round(x.coverage * 100) + "%"],
     [
       "Matched groups",
       (x) => x.matches.map((m) => m.group).join(", ") || "None matched",
     ],
     ["Reported allergens", (x) => x.allergens?.join(", ") || "Unknown"],
-    ["Nutri-Score", (x) => x.grade?.toUpperCase() || "—"],
   ];
   for (const [key, label, unit] of nutrients) {
     if (items.some((x) => Number.isFinite(x.nutrition?.[key]))) {
