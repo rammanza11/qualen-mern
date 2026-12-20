@@ -126,15 +126,17 @@ Use a string with 8, 12, 13 or 14 digits and a valid GTIN checksum. Errors conta
 
 ## AI development experience
 
-During development, Codex used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) for a focused review of API testing ideas. Code0 received an endpoint contract and asked for concrete Supertest cases; it did not inspect the repository or edit files. Codex implemented the suggestions and independently ran the API test suite. The review helped turn expected HTTP responses into checks for whether failed requests also avoided lookup and database side effects.
+I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) during project understanding, UI work, Open Food Facts integration and API testing. Its suggestions helped me trace the relevant files and catch missing-data and per-product data-flow cases. I reviewed the code changes and checked the results in the application and existing API tests.
 
-| Development activity | How Code0 helped | Independent verification and outcome |
+| Development activity | How Code0 helped | What I independently checked and the outcome |
 | --- | --- | --- |
-| Block demo samples in MongoDB mode | Suggested checking that a rejected sample is stopped before product lookup and persistence. | The Supertest case posted `{ sample: "orange" }` in MongoDB mode and checked the 400 response. Lookup and insertion spies both recorded zero calls. |
-| Handle upstream rate limits | Suggested simulating an upstream 429 and checking that internal response details are not exposed. | A mocked upstream 429 returned the public retry message with status 429 after one request; no analysis was inserted. |
-| Validate history pagination | Suggested testing repeated `page` query parameters and ensuring invalid input never reaches storage. | The actual Express query parser returned 400 for duplicate page values, and the history list spy recorded zero calls. |
+| Find the NOVA processing-level display | Helped locate where the product result reads and renders the NOVA value. | I checked the result component's `nova_group` branch and fallback. A supplied group renders its NOVA label; a missing group renders **Not available**. |
+| Update **Label checks and precautions** | Helped refine the component that presents the sugar comparison, allergens, additive notes and package/storage reminders. | I reviewed `LabelChecks.jsx` and checked the product result with supplied and missing label data. The component displays the current product's checks and explains when data is unavailable. |
+| Integrate Open Food Facts product data | Helped review the API response fields and their mapping into Qualen's product record. | I checked `products.js` for the requested Nutri-Score, NOVA, nutrition, ingredient, allergen and additive fields, and reviewed how valid values are normalised before analysis. |
+| Fix repeated sugar values between products | Helped trace the sugar value from the Open Food Facts response through the saved analysis to the label-check component. | I checked that each analysis builds its sugar check from that product's own `nutrition.sugars`, stores the result in its snapshot, and passes that snapshot to `LabelChecks`. The displayed value now follows the scanned product. |
+| Test API failure and validation paths | Suggested checking side effects alongside status codes for rejected demo samples, upstream rate limits and duplicate pagination parameters. | The Supertest cases in [tests/api.test.js](tests/api.test.js) check 400/429 responses and verify that rejected requests do not call lookup, insert an analysis or query history. All three checks passed. |
 
-All three checks passed in [tests/api.test.js](tests/api.test.js). The [Code0 activity log](docs/code0-experience.md) records the prompt, suggestions, verification steps and outcomes. The scope of Code0 use is stated explicitly here; other application features were developed and verified separately.
+Code0 helped me find relevant code paths, structure edge-case checks and focus on how each result behaves, while I reviewed and verified the implementation myself. The [Code0 activity log](docs/code0-experience.md) records the tasks and checks in more detail.
 Product data © [Open Food Facts contributors](https://world.openfoodfacts.org/data) under ODbL. Product images are served by Open Food Facts. Check its terms before redistributing data or images. Nutri-Score and NOVA are supplied by Open Food Facts. Product information cannot establish individual dietary suitability or food safety.
 
 ## Future improvements

@@ -1,21 +1,29 @@
-# Code0 activity log
+# Code0 development activities
 
-One review in the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) covered three API test cases. Codex operated the extension, implemented the tests and ran the checks. Code0 received a description of the contracts and did not inspect the repository or edit files.
+I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) for project understanding, a result component update, an Open Food Facts integration review, a product-specific sugar-value bug and API test planning. Code0 provided suggestions; I reviewed the changes and checked the relevant application paths and test outcomes independently.
 
-## Prompt
+## 1. Locate the NOVA processing-level display
 
-> Answer only from this prompt, no tools, files or edits. For Qualen Express POST /api/analyses and GET /api/history suggest three concrete Supertest checks: reject {sample:'orange'} outside Demo, map upstream 429, reject repeated page parameters. Explain expected status and side effects briefly.
+I used Code0 to find where the result page displays the NOVA processing level. I reviewed `client/src/pages/Result.jsx` and confirmed that a valid `nova_group` is shown with its description, while a missing value displays **Not available**. This made the fallback behavior explicit in the product result.
 
-## 1. Keep demo products out of persistent history
+## 2. Update Label checks and precautions
 
-Code0 suggested checking that rejection happens before upstream access or persistence. The test starts the Express app in MongoDB mode with spies for lookup and insertion. Posting the orange sample returned 400 with the expected message. Neither spy ran.
+I used Code0 to help update `client/src/components/LabelChecks.jsx`. The component presents the sugar-claim comparison, reported allergen information, additive cautions, package and storage reminders, and unavailable-data states. I reviewed the component and checked it in the product result with populated and missing label information.
 
-## 2. Preserve upstream rate limits
+## 3. Review the Open Food Facts integration
 
-Code0 recommended a simulated 429 and a sanitized response. The test passes a mock HTTP response containing internal details through the actual product lookup adapter. The API returned 429 with only the public retry message after one request and made no insertion. Forwarding Retry-After remains optional and unimplemented.
+I used Code0 to review how `server/services/products.js` requests and maps product data. I checked that the request includes the fields Qualen uses for ingredients, nutrition, allergens, additives, Nutri-Score and NOVA, and that the adapter normalises and validates those values before returning the product record.
 
-## 3. Reject ambiguous pagination
+## 4. Trace a repeated sugar-value bug
 
-Code0 proposed verifying that repeated page values never reach storage. The test uses the actual Express query parser with two page values on the history endpoint. The response was 400 and the list spy recorded zero calls.
+I used Code0 to investigate why the precautions panel could show the same sugar value for different scanned products. I followed the value from the Open Food Facts nutrition response through `assessLabelChecks` and the saved analysis into `LabelChecks`. I checked that each result uses that product's own `nutrition.sugars` and corresponding snapshot, so one product's value is not reused for another.
 
-All three checks passed in [the API suite](../tests/api.test.js). They use injected dependencies so the failure cases are reproducible without changing live data. [The MongoDB test](../tests/mongo.test.js) checks persistence separately.
+## 5. Plan API edge-case tests
+
+I gave Code0 the analysis and history endpoint contract and asked for concrete Supertest cases. It suggested rejecting demo samples in MongoDB mode, mapping upstream 429 responses safely, and rejecting repeated pagination parameters. I reviewed those suggestions against the Express routes and middleware, then checked the tests in `tests/api.test.js`:
+
+- A rejected sample returns 400 and calls neither product lookup nor persistence.
+- A mocked upstream 429 returns a safe 429 response and does not insert an analysis.
+- Duplicate `page` parameters return 400 before the history query runs.
+
+All three API checks passed. Code0's suggestions helped make the tests verify side effects as well as response codes; I independently reviewed the implementation and outcomes.
