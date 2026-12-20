@@ -120,8 +120,8 @@ Use a string with 8, 12, 13 or 14 digits and a valid GTIN checksum. Errors conta
 ## Project guide
 
 - [Architecture](docs/architecture.md) covers the folder layout and request flow.
-- [Classification notes](docs/classification-rules.md) document the earlier ingredient rules and label-check limitations.
-- [Testing](docs/testing.md) includes checks to run before submission.
+- [Classification and label checks](docs/classification-rules.md) explain score sources, missing-data behaviour and precaution limits.
+- [Verification](docs/testing.md) lists automated commands and a manual account-to-history workflow.
 
 
 ## AI development experience

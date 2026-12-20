@@ -1,12 +1,23 @@
-# Checks
+# Verification guide
 
-Run npm test for isolated Vitest, Supertest and jsdom checks. Run npm run lint and npm run build. Run npm run test:mongo separately on a machine that can download and execute mongod. It creates an isolated temporary database, reconnects, retrieves a snapshot and deletes the test row. It never uses the application URI.
+Run the automated checks from the repository root:
 
-## Manual checks
+```sh
+npm test
+npm run lint
+npm run build
+```
 
-1. Start the demo and try Orange Fizz. Expect three scoring groups. Reload the result and inspect its ingredient entries.
-2. Try an incorrect checksum such as 3017620422004. Verify that it creates no history.
-3. Try 3017620422003 with internet access. Compare the displayed ingredients against the source record. Live data can change.
-4. Search for Orange, filter by Skip It, cancel deletion, then confirm deletion of the test example.
-5. Check phone and desktop widths, keyboard navigation and error messages.
-6. In MongoDB mode use a fresh test database. Analyse a barcode, restart Express and reopen the result from history.
+`npm run test:mongo` runs the isolated MongoDB persistence check. It starts its own temporary MongoDB instance; it does not use the application's `MONGODB_URI`. The first run may need to download the MongoDB test binary.
+
+## Manual workflow
+
+1. Configure MongoDB and `SESSION_SECRET`, start the application, and register a test account.
+2. Analyse a valid product barcode such as `8901262010016`. Confirm the result shows Nutri-Score when the product record supplies one, otherwise **Not available**. Check the displayed NOVA processing level, ingredients, nutrition and precautions.
+3. Try an invalid-checksum barcode such as `3017620422004`. Confirm the API rejects it and no history record is created.
+4. Analyse another product. In **History**, search by name or barcode, filter by Nutri-Score, select two results and compare them.
+5. Reopen a saved result, delete a test record and confirm the history updates.
+6. Sign out and verify protected history and analysis routes require authentication. Sign in as a second test account and confirm histories remain isolated.
+7. Check the main screens at phone and desktop widths, including keyboard navigation and visible error states.
+
+Open Food Facts data can change and may be incomplete. Use disposable test accounts and a separate test database for manual checks.
