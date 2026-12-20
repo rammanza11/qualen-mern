@@ -1,0 +1,66 @@
+import React from "react";
+import { Link } from "react-router-dom";
+import { Package, ArrowUpRight, Trash2, LoaderCircle } from "lucide-react";
+export const labels = [
+  "Eat It",
+  "Decent Blend",
+  "Worth Avoiding",
+  "Skip It",
+  "Insufficient Data",
+];
+export const date = (x) =>
+  new Date(x.createdAt).toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+export function Badge({ item }) {
+  return (
+    <span className={"badge b" + labels.indexOf(item.verdict)}>
+      {item.verdict}
+    </span>
+  );
+}
+export function Photo({ item }) {
+  return item.image ? (
+    <img src={item.image} alt="" referrerPolicy="no-referrer" />
+  ) : (
+    <Package size={32} />
+  );
+}
+export function State({ request, children }) {
+  if (request.error)
+    return (
+      <p role="alert">
+        {request.error} <button onClick={request.retry}>Retry</button>
+      </p>
+    );
+  if (!request.data)
+    return (
+      <p role="status">
+        <LoaderCircle className="animate-spin inline" /> Loading…
+      </p>
+    );
+  return children(request.data);
+}
+export function Rows({ items, remove }) {
+  return items.map((x) => (
+    <div key={x._id} className="row">
+      <Link to={"/analysis/" + x._id}>
+        <Photo item={x} />
+        <div>
+          <b>{x.name}</b>
+          <small>
+            {x.code || "Example"} · {date(x)}
+          </small>
+        </div>
+        <Badge item={x} />
+        <ArrowUpRight size={18} />
+      </Link>
+      {remove && (
+        <button aria-label={"Delete " + x.name} onClick={() => remove(x)}>
+          <Trash2 size={18} />
+        </button>
+      )}
+    </div>
+  ));
+}

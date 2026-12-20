@@ -1,0 +1,43 @@
+{
+ "name": "qualen-mern",
+ "version": "1.0.0",
+ "private": true,
+ "type": "module",
+ "engines": {
+  "node": ">=22.13"
+ },
+ "scripts": {
+  "build": "vite build",
+  "start": "node -r dotenv/config server/index.js",
+  "demo": "npm run build && node server/index.js --demo",
+  "dev": "vite",
+  "test": "vitest run tests/unit.test.js tests/api.test.js tests/ui.test.jsx",
+  "test:mongo": "vitest run tests/mongo.test.js",
+  "lint": "eslint client/src server tests"
+ },
+ "dependencies": {
+  "@fontsource-variable/dm-sans": "^5.3.1",
+  "@tailwindcss/vite": "^4.3.5",
+  "axios": "^1.22.0",
+  "cors": "^2.8.6",
+  "dotenv": "^18.0.10",
+  "express": "^5.3.0",
+  "lucide-react": "^0.468.0",
+  "mongoose": "^8.24.15",
+  "react": "^19.3.1",
+  "react-dom": "^19.3.1",
+  "react-router-dom": "^7.18.8",
+  "tailwindcss": "^4.3.5"
+ },
+ "devDependencies": {
+  "@testing-library/react": "^16.3.3",
+  "eslint": "^9.39.5",
+  "eslint-plugin-react": "^7.37.5",
+  "jsdom": "^26.1.0",
+  "mongodb-memory-server-core": "^10.4.3",
+  "prettier": "^3.10.3",
+  "supertest": "^7.3.2",
+  "vite": "^7.3.8",
+  "vitest": "^3.2.7"
+ }
+}
