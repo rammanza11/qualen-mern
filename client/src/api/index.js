@@ -2,7 +2,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
-  timeout: 15000,
+  timeout: 25000,
 });
 api.defaults.withCredentials = true;
 export const message = (e) =>

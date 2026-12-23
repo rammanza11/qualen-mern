@@ -13,7 +13,7 @@ afterEach(() => {
 });
 function mount() {
   vi.spyOn(api, "get")
-    .mockResolvedValueOnce({ data: { items: [], mode: "Demo" } })
+    .mockResolvedValueOnce({ data: { items: [] } })
     .mockResolvedValue({
       data: {
         name: "Rolled Oats",

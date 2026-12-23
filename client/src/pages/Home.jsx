@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -42,8 +42,7 @@ export default function Home() {
             <em>Understand your food.</em>
           </h1>
           <p>
-            Enter a product barcode to explore its ingredients and see how they
-            match Qualenâ€™s rules.
+            Enter a barcode to see ingredients, allergens and nutrition.
           </p>
           <form
             onSubmit={(e) => {
@@ -67,7 +66,7 @@ export default function Home() {
               }}
             />
             <button disabled={busy} className="primary">
-              {busy ? "Analysingâ€¦" : "Analyse"}
+              {busy ? "Analysing…" : "Analyse"}
               <ArrowRight size={18} />
             </button>
           </form>
@@ -96,12 +95,12 @@ export default function Home() {
             "Read Nutri-Score",
             "See the available A to E nutrition grade, or a clear unavailable state.",
           ],
-        ].map(([Icon, title, body], i) => (
+        ].map(([Icon, title, body]) => (
           <article key={title}>
             <span className="icon">
               <Icon />
             </span>
-            <small>0{i + 1}</small>
+  
             <h3>{title}</h3>
             <p>{body}</p>
           </article>

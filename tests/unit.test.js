@@ -90,3 +90,13 @@ it("normalizes valid Open Food Facts NOVA groups and rejects invalid values", as
   );
   expect(unknown.nova_group).toBeUndefined();
 });
+it("retries once on transient Open Food Facts failure", async () => {
+  let calls = 0;
+  const p = await lookup("x", async () => {
+    calls++;
+    if (calls === 1) throw new Error("network");
+    return Response.json({ product: { product_name: "Oats" } });
+  });
+  expect(calls).toBe(2);
+  expect(p.name).toBe("Oats");
+});

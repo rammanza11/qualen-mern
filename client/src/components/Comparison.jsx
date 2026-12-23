@@ -1,4 +1,4 @@
-﻿import React, { useRef } from "react";
+import React, { useRef } from "react";
 import { Columns2, X } from "lucide-react";
 import { Badge, Photo, date } from "./shared";
 
@@ -16,7 +16,11 @@ function rows(items) {
     ["Nutri-Score", (x) => <Badge item={x} />],
     [
       "Processing level",
-      (x) => (x.nova_group ? `NOVA ${x.nova_group}` : "Not available"),
+      (x) => (
+        <span className={`nova-badge nova-${x.nova_group || "na"}`}>
+          {x.nova_group ? `NOVA ${x.nova_group}` : "Not available"}
+        </span>
+      ),
     ],
     ["Recognised entries", (x) => Math.round(x.coverage * 100) + "%"],
     [

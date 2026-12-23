@@ -32,7 +32,7 @@ export async function mongoStore(uri) {
     find: (id, owner) => Analysis.findOne({ _id: id, owner }).lean(),
     remove: async (id, owner) =>
       Boolean(await Analysis.findOneAndDelete({ _id: id, owner })),
-    async list({ q, verdict, page, limit }, owner) {
+    async list({ q, verdict, grade, page, limit }, owner) {
       const filter = { owner };
       if (verdict) filter.verdict = verdict;
       if (grade === "na")

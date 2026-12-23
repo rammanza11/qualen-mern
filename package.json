@@ -9,8 +9,9 @@
  "scripts": {
   "build": "vite build",
   "start": "node -r dotenv/config server/index.js",
-  "demo": "npm run build && node server/index.js --demo",
-  "dev": "vite",
+  "server": "node --watch -r dotenv/config server/index.js",
+  "client": "vite --config vite.config.js",
+  "dev": "vite --config vite.config.js",
   "test": "vitest run tests/unit.test.js tests/api.test.js tests/ui.test.jsx",
   "test:mongo": "vitest run tests/mongo.test.js",
   "lint": "eslint client/src server tests"

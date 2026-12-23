@@ -24,7 +24,7 @@ Qualen is a React, Express, Node.js and MongoDB application. The React client ca
 | `server/services` | Open Food Facts lookup and result preparation |
 | `server/models` | MongoDB account and analysis schemas |
 | `server/config/database.js` | MongoDB connection and account-scoped data operations |
-| `server/store.js` | In-memory store used by isolated API tests and optional demo startup |
+| `tests/memoryStore.js` | In-memory store used by isolated API tests |
 | `tests` | Unit, API, React and isolated MongoDB tests |
 
 Each successful lookup stores a snapshot of the data returned at that time. Failed product lookups do not create an analysis. Live product information can change after a snapshot is saved.

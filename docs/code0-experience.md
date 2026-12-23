@@ -20,7 +20,7 @@ I used Code0 to investigate why the precautions panel could show the same sugar 
 
 ## 5. Plan API edge-case tests
 
-I gave Code0 the analysis and history endpoint contract and asked for concrete Supertest cases. It suggested rejecting demo samples in MongoDB mode, mapping upstream 429 responses safely, and rejecting repeated pagination parameters. I reviewed those suggestions against the Express routes and middleware, then checked the tests in `tests/api.test.js`:
+I gave Code0 the analysis and history endpoint contract and asked for concrete Supertest cases. It suggested rejecting unsupported sample fields, mapping upstream 429 responses safely, and rejecting repeated pagination parameters. I reviewed those suggestions against the Express routes and middleware, then checked the tests in `tests/api.test.js`:
 
 - A rejected sample returns 400 and calls neither product lookup nor persistence.
 - A mocked upstream 429 returns a safe 429 response and does not insert an analysis.

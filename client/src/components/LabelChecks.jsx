@@ -1,5 +1,12 @@
 import React from "react";
-import { AlertTriangle, CircleCheck, Info, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  Info,
+  Boxes,
+  FlaskConical,
+  Scale,
+  Wheat,
+} from "lucide-react";
 
 const sources = {
   "FSSAI Advertising and Claims Regulations, Schedule I":
@@ -14,25 +21,61 @@ const sources = {
     "https://www.efsa.europa.eu/en/topics/topic/aspartame",
 };
 
-function Check({ title, value, status, message, source }) {
-  const Icon =
+function Check({ title, value, status, message, source, itemAdditives }) {
+  const TileIcon =
+    title === "Sugar level"
+      ? Boxes
+      : title === "Allergen information"
+        ? value
+          ? AlertTriangle
+          : Wheat
+        : title === "Additives"
+          ? FlaskConical
+          : Scale;
+  const statusLabel =
     status === "above-claim-threshold"
-      ? AlertTriangle
+      ? "Above claim limit"
       : status === "at-or-below-claim-threshold"
-        ? CircleCheck
-        : Info;
+        ? "Within claim limit"
+        : status === "data-unavailable"
+          ? "Unavailable"
+          : null;
   return (
     <article className={`label-check ${status || "review-label"}`}>
       <div className="label-check-heading">
-        <Icon size={20} aria-hidden="true" />
+        <TileIcon size={18} aria-hidden="true" />
         <h3>{title}</h3>
+        {statusLabel && <span className="check-status">{statusLabel}</span>}
       </div>
-      {value !== undefined && <p className="label-check-value">{value}</p>}
-      <p>{message}</p>
-      {source && sources[source] && (
-        <a href={sources[source]} target="_blank" rel="noreferrer">
-          {source} ↗
-        </a>
+      {value !== undefined &&
+        (title === "Additives" && Array.isArray(itemAdditives) ? (
+          <div className="label-check-value check-pills">
+            {itemAdditives.map((code, index) => (
+              <span
+                className={`additive-pill additive-tone-${index % 3}`}
+                key={code}
+              >
+                {code}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="label-check-value">{value}</p>
+        ))}
+      {value == null ? (
+        <p>{message}</p>
+      ) : (
+        message && (
+          <details>
+            <summary>Details &amp; source</summary>
+            <p>{message}</p>
+            {sources[source] && (
+              <a href={sources[source]} target="_blank" rel="noreferrer">
+                {source} ↗
+              </a>
+            )}
+          </details>
+        )
       )}
     </article>
   );
@@ -43,15 +86,17 @@ export default function LabelChecks({ item }) {
   const allergens = item.allergens || [];
   const advice = item.allergen_advisory || "";
   const sugar = checks.find((check) => check.id === "sugars-per-100g");
+  const nutrient = [
+    ["salt", "Salt"],
+    ["saturated-fat", "Saturated fat"],
+    ["fiber", "Fibre"],
+    ["proteins", "Protein"],
+  ].find(([key]) => Number.isFinite(item.nutrition?.[key]));
   const missing =
     !item.ingredients || !Object.keys(item.nutrition || {}).length;
   return (
     <section className="label-safety" aria-labelledby="safety-title">
       <div className="label-safety-intro">
-        <div>
-          <ShieldAlert size={22} />
-          <span className="eyebrow">Use as a label-reading aid</span>
-        </div>
         <h2 id="safety-title">Label checks and precautions</h2>
         <p>
           Barcode data can be incomplete or outdated. These checks do not
@@ -63,6 +108,7 @@ export default function LabelChecks({ item }) {
           <Check
             key={sugar.id}
             {...sugar}
+            title="Sugar level"
             value={`${sugar.value} ${sugar.unit} per 100 g`}
           />
         ) : (
@@ -77,7 +123,10 @@ export default function LabelChecks({ item }) {
           status={
             allergens.length || advice ? "review-label" : "data-unavailable"
           }
-          value={allergens.length ? allergens.join(", ") : advice || undefined}
+          value={
+            [allergens.join(", "), advice].filter(Boolean).join(" · ") ||
+            undefined
+          }
           message={
             allergens.length || advice
               ? "This product record reports the information above. If you have an allergy, verify the full ingredient and precautionary statements on the physical package."
@@ -87,8 +136,13 @@ export default function LabelChecks({ item }) {
         />
         <Check
           title="Additives"
-          status="review-label"
+          status={
+            item.additives?.length || item.additiveNotes?.length
+              ? "review-label"
+              : "data-unavailable"
+          }
           value={item.additives?.length ? item.additives.join(", ") : undefined}
+          itemAdditives={item.additives}
           message={
             item.additives?.length
               ? "Review the ingredient notes below. Names may be listed, but this record does not provide additive quantities or your total intake. No safe-limit conclusion can be made."
@@ -96,12 +150,12 @@ export default function LabelChecks({ item }) {
           }
           source="FDA additive safety overview"
         />
-        <Check
-          title="Package and storage"
-          status="review-label"
-          message="Check the physical package, expiry or best-before date, seal, and storage instructions. Barcode data cannot verify handling or contamination."
-          source="WHO Five Keys to Safer Food"
-        />
+        {nutrient && (
+          <Check
+            title={nutrient[1]}
+            value={`${item.nutrition[nutrient[0]]} g per 100 g`}
+          />
+        )}
       </div>
       {item.additiveNotes?.length > 0 && (
         <section

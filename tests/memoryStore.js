@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-export function demoStore() {
+export function memoryStore() {
   const records = new Map();
   const users = new Map(),
     sessions = new Map();

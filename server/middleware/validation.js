@@ -1,27 +1,23 @@
 import { ApiError, validateBarcode } from "../analysis.js";
-import { examples } from "../services/products.js";
 import { verdicts } from "../rules/ingredients.js";
-export function input(mode) {
+
+export function input() {
   return (req, res, next) => {
-    const { code, barcode, sample } = req.body || {};
-    if (sample !== undefined) {
-      if (
-        mode !== "Demo" ||
-        typeof sample !== "string" ||
-        !Object.hasOwn(examples, sample) ||
-        code !== undefined ||
-        barcode !== undefined
-      )
-        throw new ApiError(400, "Invalid sample.");
-    } else {
-      if (code !== undefined && barcode !== undefined)
-        throw new ApiError(400, "Enter one barcode.");
-      validateBarcode(code ?? barcode);
-    }
-    req.input = { code: code ?? barcode, sample };
+    const body = req.body;
+    if (!body || typeof body !== "object" || Array.isArray(body))
+      throw new ApiError(400, "Enter one barcode.");
+    if (Object.keys(body).some((key) => !["code", "barcode"].includes(key)))
+      throw new ApiError(400, "Invalid analysis request.");
+
+    const { code, barcode } = body;
+    if (code !== undefined && barcode !== undefined)
+      throw new ApiError(400, "Enter one barcode.");
+    validateBarcode(code ?? barcode);
+    req.input = { code: code ?? barcode };
     next();
   };
 }
+
 export function query(req, res, next) {
   const {
     q = "",
@@ -43,11 +39,13 @@ export function query(req, res, next) {
   req.filters = { q: q.trim(), verdict, grade, page: +page, limit: +limit };
   next();
 }
+
 export function validId(req, res, next) {
   if (!/^[a-f0-9]{24}$/i.test(req.params.id))
     throw new ApiError(400, "Invalid analysis ID.");
   next();
 }
+
 export function errors(err, req, res, next) {
   if (err instanceof ApiError)
     return res.status(err.status).json({ error: err.message });

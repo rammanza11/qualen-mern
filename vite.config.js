@@ -3,5 +3,10 @@ export default {
   root: "client",
   plugins: [tailwind()],
   build: { outDir: "../dist", emptyOutDir: true },
-  server: { proxy: { "/api": "http://127.0.0.1:3000" } },
+  server: {
+    host: "127.0.0.1",
+    port: 5173,
+    strictPort: true,
+    proxy: { "/api": "http://127.0.0.1:3000" },
+  },
 };

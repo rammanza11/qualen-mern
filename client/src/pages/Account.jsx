@@ -19,8 +19,8 @@ export default function Account({ onAuth }) {
     <p>Your analyses and history are visible only to your account.</p>
     <form className="account-form" onSubmit={submit}>
       <label>Email address<input required autoComplete="email" type="email" maxLength="254" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-      <label>Password<input required autoComplete={register ? "new-password" : "current-password"} type="password" minLength={register ? 10 : 1} maxLength="200" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-      {register && <small>Use at least 10 characters.</small>}
+      <label>Password<input required autoComplete={register ? "new-password" : "current-password"} type="password" minLength={register ? 3 : 1} maxLength="200" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+      {register && <small>Use at least 3 characters.</small>}
       {error && <p role="alert">{error}</p>}
       <button className="primary" disabled={busy}>{busy ? "Please wait…" : register ? "Create account" : "Sign in"}</button>
     </form>

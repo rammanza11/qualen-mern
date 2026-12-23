@@ -13,7 +13,7 @@ export const date = (x) =>
     dateStyle: "medium",
     timeStyle: "short",
   });
-export function Badge({ item }) {
+export function Badge({ item, showPoints = true }) {
   const grade = /^[a-e]$/i.test(item.grade || "")
     ? item.grade.toUpperCase()
     : null;
@@ -28,7 +28,7 @@ export function Badge({ item }) {
       {grade ? (
         <>
           {grade}
-          {Number.isFinite(item.nutrition_score) && (
+          {showPoints && Number.isFinite(item.nutrition_score) && (
             <small>{item.nutrition_score} pts</small>
           )}
         </>
@@ -78,10 +78,10 @@ export function Rows({ items, remove, selected, toggle }) {
         <div>
           <b>{x.name}</b>
           <small>
-            {x.code || "Example"} · {date(x)}
+            {x.code || "Barcode unavailable"} · {date(x)}
           </small>
         </div>
-        <Badge item={x} />
+        <Badge item={x} showPoints={false} />
         <ArrowUpRight size={18} />
       </Link>
       {remove && (
