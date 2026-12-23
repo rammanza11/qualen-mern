@@ -101,6 +101,16 @@ Copy `.env.example` to `.env`, set `MONGODB_URI`, and add a random `SESSION_SECR
 
 ## Production
 
+### Vercel
+
+Use the repository root as the project root. `vercel.json` builds the Vite client into `dist`, routes `/api/*` to the Express function in `api/index.js` and supports direct links to history and analysis pages.
+
+In **Settings → Environment Variables**, set `MONGODB_URI` to the Atlas connection string including the database name, `SESSION_SECRET` to a random secret of at least 32 characters and `OFF_USER_AGENT` to a product identifier with contact information. Set `VITE_API_URL` to `/api` or leave it unset. For same-origin requests, leave `CLIENT_ORIGIN` unset or use `https://qualen-mern.vercel.app` in production. Allow the deployment to connect to Atlas.
+
+After deploying, open [API health](https://qualen-mern.vercel.app/api/health) to check MongoDB connectivity. Sign in, analyse a barcode and refresh the result page to check routing and session persistence.
+
+### Separate client and server hosting
+
 Run **npm run build** and publish dist/ to an HTTPS static host with SPA fallback to index.html. Route /api to Express before applying that fallback. Run **npm start** separately with NODE_ENV=production, a random SESSION_SECRET of at least 32 characters, HOST and PORT. Production defaults to binding on 0.0.0.0. Configure CLIENT_ORIGIN for the HTTPS client origin when the browser calls the API directly, and ensure your cloud host's outbound IPs (or `0.0.0.0/0` for dynamic hosts) are whitelisted in MongoDB Atlas Network Access.
 
 For separate same-site HTTPS subdomains, set VITE_API_URL=https://api.example.com/api before building and CLIENT_ORIGIN=https://app.example.com on the API. Session cookies use SameSite=Strict. For unrelated domains use the /api reverse proxy. Keep credentials out of client variables. Rate limits are per process. Configure client IP handling and shared limits at the trusted gateway for multiple replicas.
