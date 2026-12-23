@@ -123,6 +123,11 @@ Each account has its own history. Sessions expire after seven days. Password res
 
 Use a string with 8, 12, 13 or 14 digits and a valid GTIN checksum. Errors contain an error message. Invalid input returns 400, missing records 404, upstream throttling 429, lookup failures 502 or 504 and storage failures 503.
 
+
+### Open Food Facts API Format & Structure:
+
+"https: //world.openfoodfacts.org/api/v2/product/" 8901262010016(Product Barcode Number) ".json"
+
 ## Project guide
 
 - [Architecture](docs/architecture.md) covers the folder layout and request flow.
